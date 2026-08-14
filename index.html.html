@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tablero de control — Zaranda #2</title>
+<link rel="stylesheet" href="dashboard-zaranda2.css">
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Planta concentradora de cobre — área seca</div>
+  <h1>Tablero de control: armado y cambio de zaranda #2</h1>
+  <p class="subtitle">Estado consolidado de salud, riesgo y eficiencia del proyecto para gerencia, sponsors, jefes de área y equipo técnico.</p>
+  <div class="header-meta">
+    <span><b>Fase actual</b> · MVP (Fase 1)</span>
+    <span><b>Última actualización</b> · dato de referencia</span>
+    <span><b>Ventana de parada</b> · en ejecución</span>
+  </div>
+  <div class="status-pill warning">
+    <span class="status-dot"></span>
+    Atención — 2 métricas en alerta (1 alto, 1 crítico)
+  </div>
+</header>
+
+<main>
+
+  <section>
+    <div class="section-head">
+      <span class="section-title">Salud del proyecto</span>
+      <span class="section-note">SPI · CPI · cumplimiento de ventana</span>
+    </div>
+    <div class="grid">
+      <div class="card ok">
+        <div class="card-top"><span class="card-label">SPI — desempeño de cronograma</span><span class="badge ok">Bajo</span></div>
+        <div class="card-value">0.95</div>
+        <div class="card-foot">Umbral verde ≥ 0.97 · frecuencia semanal</div>
+      </div>
+      <div class="card warn">
+        <div class="card-top"><span class="card-label">Cumplimiento ventana de parada</span><span class="badge warn">Alto</span></div>
+        <div class="card-value">108<span>%</span></div>
+        <div class="card-foot">Rango alto 105–115% · respuesta máx. 4 h</div>
+      </div>
+      <div class="card ok">
+        <div class="card-top"><span class="card-label">CPI — desempeño de costo</span><span class="badge ok">Bajo</span></div>
+        <div class="card-value">0.98</div>
+        <div class="card-foot">Umbral verde ≥ 0.97 · frecuencia quincenal</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <span class="section-title">Predictores tempranos de riesgo</span>
+      <span class="section-note">suministro · issues · permisos</span>
+    </div>
+    <div class="grid">
+      <div class="card crit">
+        <div class="card-top"><span class="card-label">Suministro de ítems críticos</span><span class="badge crit">Crítico</span></div>
+        <div class="card-value">-2<span>días de holgura</span></div>
+        <div class="card-foot">Atraso confirmado · respuesta máx. 4 h · bloquea fecha de arranque</div>
+      </div>
+      <div class="card warn">
+        <div class="card-top"><span class="card-label">Aging de issues bloqueantes</span><span class="badge warn">Medio</span></div>
+        <div class="card-value">3<span>días promedio</span></div>
+        <div class="card-foot">Rango medio 2–3 días · seguimiento en 48 h</div>
+      </div>
+      <div class="card ok">
+        <div class="card-top"><span class="card-label">Permisos de alto riesgo (izaje / LOTO)</span><span class="badge ok">Bajo</span></div>
+        <div class="card-value">100<span>%</span></div>
+        <div class="card-foot">Cumplimiento pleno del turno actual</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <span class="section-title">Eficiencia del equipo</span>
+      <span class="section-note">productividad · colaboración</span>
+    </div>
+    <div class="grid two">
+      <div class="card warn">
+        <div class="card-top"><span class="card-label">Productividad de cuadrilla</span><span class="badge warn">Medio</span></div>
+        <div class="card-value">0.91</div>
+        <div class="card-foot">HH presupuestadas / HH reales · rango medio 0.85–0.94</div>
+      </div>
+      <div class="card ok">
+        <div class="card-top"><span class="card-label">Cierre de decisiones interárea</span><span class="badge ok">Bajo</span></div>
+        <div class="card-value">1<span>día promedio</span></div>
+        <div class="card-foot">Tiempo entre solicitud y resolución cruzada</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <span class="section-title">Protocolo de alertas activas</span>
+      <span class="section-note">nivel crítico y alto vigentes</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Métrica</th>
+            <th>Nivel</th>
+            <th>Quién decide</th>
+            <th>Canal</th>
+            <th>Plazo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="metric">Suministro de ítems críticos</td>
+            <td><span class="lvl crit">Crítico</span></td>
+            <td>Sponsor + Jefe de Abastecimiento</td>
+            <td>Llamada + canal de crisis</td>
+            <td>4 horas</td>
+          </tr>
+          <tr>
+            <td class="metric">Cumplimiento ventana de parada</td>
+            <td><span class="lvl warn">Alto</span></td>
+            <td>Jefe de Mantenimiento + Jefe de Operaciones</td>
+            <td>Slack / Teams + email</td>
+            <td>4 horas</td>
+          </tr>
+          <tr>
+            <td class="metric">Aging de issues bloqueantes</td>
+            <td><span class="lvl warn">Medio</span></td>
+            <td>Jefe de Proyecto</td>
+            <td>Email / dashboard</td>
+            <td>48 horas</td>
+          </tr>
+          <tr>
+            <td class="metric">Productividad de cuadrilla</td>
+            <td><span class="lvl warn">Medio</span></td>
+            <td>Jefe de Mantenimiento</td>
+            <td>Email / dashboard</td>
+            <td>5 días hábiles</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <span class="section-title">Plan de implementación</span>
+      <span class="section-note">3 fases</span>
+    </div>
+    <div class="phases">
+      <div class="phase">
+        <div class="phase-num">Fase 01</div>
+        <div class="phase-title">Versión mínima viable</div>
+        <div class="phase-dur">4 a 6 semanas</div>
+        <ul>
+          <li>6 de 8 métricas vía Excel, bitácora y HSE</li>
+          <li>1 analista BI a dedicación parcial</li>
+          <li>Sin dependencia de TI corporativo</li>
+        </ul>
+      </div>
+      <div class="phase">
+        <div class="phase-num">Fase 02</div>
+        <div class="phase-title">Integración y alertas automáticas</div>
+        <div class="phase-dur">2 a 4 meses</div>
+        <ul>
+          <li>Conexión a SAP PM/PS vía TI</li>
+          <li>Notificaciones automáticas por nivel</li>
+          <li>Log estructurado de decisiones interárea</li>
+        </ul>
+      </div>
+      <div class="phase">
+        <div class="phase-num">Fase 03</div>
+        <div class="phase-title">Optimización con IA predictiva</div>
+        <div class="phase-dur">3 a 6 meses</div>
+        <ul>
+          <li>Modelos predictivos sobre histórico acumulado</li>
+          <li>Anticipación de desviaciones 48–72 h antes</li>
+          <li>Requiere 6–12 meses de datos limpios</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span>Tablero de control ejecutivo — proyecto zaranda #2, área seca</span>
+  <span>Datos de referencia con fines de diseño · conectar a fuentes reales en Fase 2</span>
+</footer>
+
+</body>
+</html>
