@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tablero de control — Zaranda #2</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap');
+
+  :root{
+    --bg-0:#12181f;
+    --bg-1:#1a222b;
+    --bg-2:#212b36;
+    --line:#2c3844;
+    --line-soft:#232d38;
+    --text-1:#eef1f4;
+    --text-2:#9aa7b4;
+    --text-3:#66727e;
+    --copper:#c9713f;
+    --copper-soft:#7a4a2c;
+    --copper-glow:rgba(201,113,63,0.14);
+    --green:#4fa878;
+    --green-bg:rgba(79,168,120,0.12);
+    --amber:#d9a441;
+    --amber-bg:rgba(217,164,65,0.13);
+    --red:#c1533f;
+    --red-bg:rgba(193,83,63,0.15);
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  body{
+    background:var(--bg-0);
+    color:var(--text-1);
+    font-family:'Inter', -apple-system, sans-serif;
+    line-height:1.5;
+    padding:0 0 4rem;
+  }
+
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  .display{font-family:'Space Grotesk', sans-serif;}
+
+  /* ---- header ---- */
+  header{
+    border-bottom:1px solid var(--line);
+    padding:2.25rem clamp(1.25rem, 4vw, 3.5rem) 1.75rem;
+    background:
+      linear-gradient(180deg, var(--bg-1), var(--bg-0));
+    position:relative;
+    overflow:hidden;
+  }
+  header::before{
+    content:"";
+    position:absolute; top:-40%; right:-6%;
+    width:420px; height:420px;
+    border-radius:50%;
+    background:radial-gradient(circle, var(--copper-glow), transparent 70%);
+    pointer-events:none;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--copper);
+    display:flex; align-items:center; gap:8px;
+    margin-bottom:.85rem;
+  }
+  .eyebrow::before{
+    content:"";
+    width:7px; height:7px;
+    background:var(--copper);
+    display:inline-block;
+    transform:rotate(45deg);
+  }
+  h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:clamp(1.5rem, 3.4vw, 2.35rem);
+    letter-spacing:-.01em;
+    max-width:820px;
+  }
+  .subtitle{
+    color:var(--text-2);
+    font-size:14.5px;
+    margin-top:.6rem;
+    max-width:640px;
+  }
+  .header-meta{
+    display:flex; flex-wrap:wrap; gap:1.75rem;
+    margin-top:1.6rem;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--text-3);
+  }
+  .header-meta b{color:var(--text-2); font-weight:500;}
+
+  .status-pill{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    padding:6px 14px 6px 10px;
+    border-radius:100px;
+    border:1px solid;
+    margin-top:1.5rem;
+  }
+  .status-pill.warning{ background:var(--amber-bg); border-color:rgba(217,164,65,.35); color:var(--amber); }
+  .status-dot{width:7px; height:7px; border-radius:50%; background:currentColor;}
+
+  /* ---- layout ---- */
+  main{
+    padding:2.5rem clamp(1.25rem, 4vw, 3.5rem) 0;
+    max-width:1280px;
+    margin:0 auto;
+  }
+  section{margin-bottom:2.75rem;}
+  .section-head{
+    display:flex; align-items:baseline; justify-content:space-between;
+    margin-bottom:1.1rem;
+    border-bottom:1px solid var(--line-soft);
+    padding-bottom:.65rem;
+  }
+  .section-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:500;
+    font-size:16px;
+  }
+  .section-note{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--text-3);
+    letter-spacing:.02em;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(230px, 1fr));
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  .grid.two{grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));}
+
+  .card{
+    background:var(--bg-1);
+    padding:1.35rem 1.4rem;
+    position:relative;
+    transition:background .15s ease;
+  }
+  .card:hover{background:var(--bg-2);}
+  .card::before{
+    content:"";
+    position:absolute; left:0; top:0; bottom:0; width:3px;
+  }
+  .card.ok::before{background:var(--green);}
+  .card.warn::before{background:var(--amber);}
+  .card.crit::before{background:var(--red);}
+
+  .card-top{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    margin-bottom:.9rem;
+  }
+  .card-label{
+    font-size:12.5px;
+    color:var(--text-2);
+    font-weight:500;
+  }
+  .badge{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    padding:2px 8px;
+    border-radius:3px;
+  }
+  .badge.ok{background:var(--green-bg); color:var(--green);}
+  .badge.warn{background:var(--amber-bg); color:var(--amber);}
+  .badge.crit{background:var(--red-bg); color:var(--red);}
+
+  .card-value{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:2rem;
+    letter-spacing:-.01em;
+    line-height:1;
+  }
+  .card-value span{
+    font-family:'Inter', sans-serif;
+    font-weight:400;
+    font-size:12.5px;
+    color:var(--text-3);
+    margin-left:6px;
+  }
+  .card-foot{
+    margin-top:.75rem;
+    font-size:11.5px;
+    color:var(--text-3);
+    font-family:'IBM Plex Mono', monospace;
+  }
+
+  /* ---- table (alertas) ---- */
+  .table-wrap{
+    border:1px solid var(--line);
+    background:var(--bg-1);
+    overflow-x:auto;
+  }
+  table{width:100%; border-collapse:collapse; min-width:760px;}
+  th{
+    text-align:left;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--text-3);
+    padding:.85rem 1.1rem;
+    border-bottom:1px solid var(--line);
+    background:var(--bg-2);
+  }
+  td{
+    padding:.85rem 1.1rem;
+    font-size:13px;
+    border-bottom:1px solid var(--line-soft);
+    color:var(--text-2);
+  }
+  tr:last-child td{border-bottom:none;}
+  td.metric{color:var(--text-1); font-weight:500;}
+  .lvl{
+    display:inline-flex; align-items:center; gap:6px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+  }
+  .lvl::before{content:""; width:7px; height:7px; border-radius:50%;}
+  .lvl.crit::before{background:var(--red);}
+  .lvl.crit{color:var(--red);}
+  .lvl.warn::before{background:var(--amber);}
+  .lvl.warn{color:var(--amber);}
+
+  /* ---- fases ---- */
+  .phases{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(260px,1fr));
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  .phase{
+    background:var(--bg-1);
+    padding:1.5rem 1.5rem 1.75rem;
+  }
+  .phase-num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--copper);
+    letter-spacing:.08em;
+  }
+  .phase-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:16px;
+    font-weight:500;
+    margin:.4rem 0 .3rem;
+  }
+  .phase-dur{
+    font-size:12px;
+    color:var(--text-3);
+    font-family:'IBM Plex Mono', monospace;
+    margin-bottom:1rem;
+  }
+  .phase ul{list-style:none;}
+  .phase li{
+    font-size:12.5px;
+    color:var(--text-2);
+    padding-left:1rem;
+    position:relative;
+    margin-bottom:.5rem;
+    line-height:1.5;
+  }
+  .phase li::before{
+    content:"—";
+    position:absolute; left:0; color:var(--text-3);
+  }
+
+  footer{
+    padding:2rem clamp(1.25rem, 4vw, 3.5rem);
+    border-top:1px solid var(--line);
+    margin-top:2.5rem;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--text-3);
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:.5rem;
+  }
+
+  @media (max-width:640px){
+    .grid, .grid.two, .phases{grid-template-columns:1fr;}
+    .header-meta{gap:1rem;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Planta concentradora de cobre — área seca</div>
+  <h1>Tablero de control: armado y cambio de zaranda #2</h1>
+  <p class="subtitle">Estado consolidado de salud, riesgo y eficiencia del proyecto para gerencia, sponsors, jefes de área y equipo técnico.</p>
+  <div class="header-meta">
+    <span><b>Fase actual</b> · MVP (Fase 1)</span>
+    <span><b>Última actualización</b> · dato de referencia</span>
+    <span><b>Ventana de parada</b> · en ejecución</span>
+  </div>
+  <div class="status-pill warning">
+    <span class="status-dot"></span>
+    Atención — 2 métricas en alerta (1 alto, 1 crítico)
+  </div>
+</header>
+
+<main>
+
+  <section>
+    <div class="section-head">
+      <span class="section-title">Salud del proyecto</span>
+      <span class="section-note">SPI · CPI · cumplimiento de ventana</span>
+    </div>
+    <div class="grid">
+      <div class="card ok">
+        <div class="card-top"><span class="card-label">SPI — desempeño de cronograma</span><span class="badge ok">Bajo</span></div>
+        <div class="card-value">0.95</div>
+        <div class="card-foot">Umbral verde ≥ 0.97 · frecuencia semanal</div>
+      </div>
+      <div class="card warn">
+        <div class="card-top"><span class="card-label">Cumplimiento ventana de parada</span><span class="badge warn">Alto</span></div>
+        <div class="card-value">108<span>%</span></div>
+        <div class="card-foot">Rango alto 105–115% · respuesta máx. 4 h</div>
+      </div>
+      <div class="card ok">
+        <div class="card-top"><span class="card-label">CPI — desempeño de costo</span><span class="badge ok">Bajo</span></div>
+        <div class="card-value">0.98</div>
+        <div class="card-foot">Umbral verde ≥ 0.97 · frecuencia quincenal</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <span class="section-title">Predictores tempranos de riesgo</span>
+      <span class="section-note">suministro · issues · permisos</span>
+    </div>
+    <div class="grid">
+      <div class="card crit">
+        <div class="card-top"><span class="card-label">Suministro de ítems críticos</span><span class="badge crit">Crítico</span></div>
+        <div class="card-value">-2<span>días de holgura</span></div>
+        <div class="card-foot">Atraso confirmado · respuesta máx. 4 h · bloquea fecha de arranque</div>
+      </div>
+      <div class="card warn">
+        <div class="card-top"><span class="card-label">Aging de issues bloqueantes</span><span class="badge warn">Medio</span></div>
+        <div class="card-value">3<span>días promedio</span></div>
+        <div class="card-foot">Rango medio 2–3 días · seguimiento en 48 h</div>
+      </div>
+      <div class="card ok">
+        <div class="card-top"><span class="card-label">Permisos de alto riesgo (izaje / LOTO)</span><span class="badge ok">Bajo</span></div>
+        <div class="card-value">100<span>%</span></div>
+        <div class="card-foot">Cumplimiento pleno del turno actual</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <span class="section-title">Eficiencia del equipo</span>
+      <span class="section-note">productividad · colaboración</span>
+    </div>
+    <div class="grid two">
+      <div class="card warn">
+        <div class="card-top"><span class="card-label">Productividad de cuadrilla</span><span class="badge warn">Medio</span></div>
+        <div class="card-value">0.91</div>
+        <div class="card-foot">HH presupuestadas / HH reales · rango medio 0.85–0.94</div>
+      </div>
+      <div class="card ok">
+        <div class="card-top"><span class="card-label">Cierre de decisiones interárea</span><span class="badge ok">Bajo</span></div>
+        <div class="card-value">1<span>día promedio</span></div>
+        <div class="card-foot">Tiempo entre solicitud y resolución cruzada</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <span class="section-title">Protocolo de alertas activas</span>
+      <span class="section-note">nivel crítico y alto vigentes</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Métrica</th>
+            <th>Nivel</th>
+            <th>Quién decide</th>
+            <th>Canal</th>
+            <th>Plazo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="metric">Suministro de ítems críticos</td>
+            <td><span class="lvl crit">Crítico</span></td>
+            <td>Sponsor + Jefe de Abastecimiento</td>
+            <td>Llamada + canal de crisis</td>
+            <td>4 horas</td>
+          </tr>
+          <tr>
+            <td class="metric">Cumplimiento ventana de parada</td>
+            <td><span class="lvl warn">Alto</span></td>
+            <td>Jefe de Mantenimiento + Jefe de Operaciones</td>
+            <td>Slack / Teams + email</td>
+            <td>4 horas</td>
+          </tr>
+          <tr>
+            <td class="metric">Aging de issues bloqueantes</td>
+            <td><span class="lvl warn">Medio</span></td>
+            <td>Jefe de Proyecto</td>
+            <td>Email / dashboard</td>
+            <td>48 horas</td>
+          </tr>
+          <tr>
+            <td class="metric">Productividad de cuadrilla</td>
+            <td><span class="lvl warn">Medio</span></td>
+            <td>Jefe de Mantenimiento</td>
+            <td>Email / dashboard</td>
+            <td>5 días hábiles</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <span class="section-title">Plan de implementación</span>
+      <span class="section-note">3 fases</span>
+    </div>
+    <div class="phases">
+      <div class="phase">
+        <div class="phase-num">Fase 01</div>
+        <div class="phase-title">Versión mínima viable</div>
+        <div class="phase-dur">4 a 6 semanas</div>
+        <ul>
+          <li>6 de 8 métricas vía Excel, bitácora y HSE</li>
+          <li>1 analista BI a dedicación parcial</li>
+          <li>Sin dependencia de TI corporativo</li>
+        </ul>
+      </div>
+      <div class="phase">
+        <div class="phase-num">Fase 02</div>
+        <div class="phase-title">Integración y alertas automáticas</div>
+        <div class="phase-dur">2 a 4 meses</div>
+        <ul>
+          <li>Conexión a SAP PM/PS vía TI</li>
+          <li>Notificaciones automáticas por nivel</li>
+          <li>Log estructurado de decisiones interárea</li>
+        </ul>
+      </div>
+      <div class="phase">
+        <div class="phase-num">Fase 03</div>
+        <div class="phase-title">Optimización con IA predictiva</div>
+        <div class="phase-dur">3 a 6 meses</div>
+        <ul>
+          <li>Modelos predictivos sobre histórico acumulado</li>
+          <li>Anticipación de desviaciones 48–72 h antes</li>
+          <li>Requiere 6–12 meses de datos limpios</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span>Tablero de control ejecutivo — proyecto zaranda #2, área seca</span>
+  <span>Datos de referencia con fines de diseño · conectar a fuentes reales en Fase 2</span>
+</footer>
+
+</body>
+</html>
